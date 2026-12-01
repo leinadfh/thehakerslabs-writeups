@@ -30,10 +30,12 @@
   .wrap{max-width:820px;margin-inline:auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
   a{color:var(--accent)}
   h1,h2{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
-  .hero{background:linear-gradient(135deg,#0b0d10 0%,#2a0e13 100%);color:#e6edf3;padding-block:3rem 2.6rem}
+  .hero{background:linear-gradient(135deg,#0b0d10 0%,#2a0e13 100%);color:#e6edf3;padding-block:2.4rem 2.6rem;text-align:center}
+  .hero .wrap{display:flex;flex-direction:column;align-items:center}
   .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#ff5c5c;margin-bottom:.9rem}
+  .hero .emblem{display:block;width:clamp(200px,42vw,320px);height:auto;margin:0 auto 1.3rem;filter:drop-shadow(0 8px 24px rgba(255,76,76,.18))}
   .hero h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:700;color:#fff}
-  .hero p{color:#9aa7b4;max-width:60ch;margin:.7rem 0 0}
+  .hero p{color:#9aa7b4;max-width:60ch;margin:.7rem auto 0}
   .hero .byline{font-family:var(--mono);font-size:.85rem;color:#ff5c5c;letter-spacing:.04em;margin:.25rem 0 0}
   .note{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;font-size:.85rem;color:var(--fg-muted);margin:1.6rem 0}
   main{padding-block:2rem 3rem}
@@ -54,6 +56,7 @@
 <body>
   <header class="hero">
     <div class="wrap">
+      <img class="emblem" src="emblema-red-team.png" alt="Emblema L31n4dfh · Red Team · exploit. test. secure." width="1536" height="1024">
       <div class="eyebrow">Portfolio · Seguridad ofensiva</div>
       <h1>CTF Write-ups</h1>
       <p class="byline">por leinadfh</p>
