@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Advengers · Informe Pentest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#f4f1f0; --surface:#ffffff; --surface-2:#ece6e5; --border:#dcd3d2;
+    --fg:#17110f; --fg-muted:#6c5f5c; --accent:#c42030; --accent-soft:#f6dadd;
+    --crit:#c62a2f; --high:#d9620a; --med:#b8860b; --low:#2f7d4a; --info:#5b6673;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"Inter",system-ui,-apple-system,sans-serif;
+    --display:"Space Grotesk",var(--sans);
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0b0d10; --surface:#14161c; --surface-2:#1b1e26; --border:#2b2b35;
+    --fg:#e8e9ec; --fg-muted:#969aa4; --accent:#ff4d4d; --accent-soft:#2a1317;
+    --crit:#ff6b6e; --high:#ff9a4d; --med:#e8c35a; --low:#5fd38a; --info:#9aa7b4;
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0b0d10; --surface:#14161c; --surface-2:#1b1e26; --border:#2b2b35;
+    --fg:#e8e9ec; --fg-muted:#969aa4; --accent:#ff4d4d; --accent-soft:#2a1317;
+    --crit:#ff6b6e; --high:#ff9a4d; --med:#e8c35a; --low:#5fd38a; --info:#9aa7b4;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6;font-size:15px}
+  .wrap{max-width:960px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+  h2{font-size:1.5rem;font-weight:600;margin-bottom:.35rem}
+  h3{font-size:1.1rem;font-weight:600}
+  p{margin:.5rem 0}
+  a{color:var(--accent)}
+  code,kbd{font-family:var(--mono);font-size:.86em}
+  pre{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:.8rem 1rem;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.45}
+  section{padding-block:2.4rem;border-bottom:1px solid var(--border)}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem}
+  .hero{background:linear-gradient(135deg,#0b0d10 0%,#2a0e13 100%);color:#e6edf3;
+    margin-top:calc(-1 * env(safe-area-inset-top,0px));
+    padding-top:calc(env(safe-area-inset-top,0px) + 2.6rem);padding-bottom:2.6rem;border-bottom:1px solid var(--border)}
+  .hero .eyebrow{color:#ff5c5c}
+  .hero h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;color:#fff;margin-bottom:.4rem}
+  .hero .sub{color:#9aa7b4;font-size:1.05rem;max-width:60ch}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;margin-top:1.4rem;font-family:var(--mono);font-size:.8rem;color:#9aa7b4}
+  .hero .meta b{color:#e6edf3;font-weight:500}
+  .pwn{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.5rem;padding:.5rem .95rem;border:1px solid #ff6b6e;border-radius:999px;color:#ff8a8c;font-family:var(--mono);font-size:.8rem;letter-spacing:.08em}
+  .pwn::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff6b6e;box-shadow:0 0 10px #ff6b6e}
+  .chip{display:inline-flex;align-items:center;font-family:var(--mono);font-size:.68rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .5rem;border-radius:5px;border:1px solid;white-space:nowrap}
+  .sev-crit{color:var(--crit);border-color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,transparent)}
+  .sev-high{color:var(--high);border-color:var(--high);background:color-mix(in srgb,var(--high) 12%,transparent)}
+  .sev-med{color:var(--med);border-color:var(--med);background:color-mix(in srgb,var(--med) 12%,transparent)}
+  .sev-low{color:var(--low);border-color:var(--low);background:color-mix(in srgb,var(--low) 12%,transparent)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;margin-top:1.3rem}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem}
+  .tile .n{font-family:var(--display);font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .tile .l{font-size:.78rem;color:var(--fg-muted);margin-top:.35rem}
+  .tbl-scroll{overflow-x:auto;margin-top:1.2rem;border:1px solid var(--border);border-radius:10px}
+  table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}
+  th,td{text-align:left;padding:.65rem .8rem;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);background:var(--surface-2)}
+  tr:last-child td{border-bottom:none}
+  td .cvss{font-family:var(--mono);font-size:.74rem;color:var(--fg-muted)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem;margin-top:1.2rem}
+  .info-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem}
+  .info-card h3{font-size:.82rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.6rem}
+  .kv{display:flex;justify-content:space-between;gap:1rem;padding:.25rem 0;border-bottom:1px dashed var(--border);font-size:.86rem}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-family:var(--mono);font-weight:500;color:var(--fg)}
+  .kv span{color:var(--fg-muted);text-align:right}
+  .chain{display:grid;gap:.85rem;margin-top:1.2rem;counter-reset:step}
+  .step{position:relative;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:.9rem 1.1rem .9rem 3rem;counter-increment:step}
+  .step::before{content:counter(step);position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:1.5rem;height:1.5rem;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--mono);font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .step h3{font-size:.95rem;margin-bottom:.15rem}
+  .step p{margin:0;color:var(--fg-muted);font-size:.86rem}
+  .finding{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.4rem;margin-top:1rem}
+  .finding header{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-bottom:.4rem}
+  .finding h3{font-size:1.12rem}
+  .finding .cvss-line{font-family:var(--mono);font-size:.76rem;color:var(--fg-muted);margin-bottom:.9rem}
+  .finding .block-label{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-top:1.1rem;margin-bottom:.35rem}
+  .lesson{background:var(--surface-2);border-left:3px solid var(--high);border-radius:6px;padding:.75rem 1rem;margin-top:1rem;font-size:.9rem;color:var(--fg-muted)}
+  .lesson b{color:var(--high)}
+  .alt{background:var(--surface-2);border-left:3px solid var(--low);border-radius:6px;padding:.75rem 1rem;margin-top:1rem;font-size:.9rem;color:var(--fg-muted)}
+  .alt b{color:var(--low)}
+  .flag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:1.2rem}
+  .flag-cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.6rem .7rem;font-family:var(--mono);font-size:.8rem}
+  .flag-cell .fl{color:var(--fg-muted);font-size:.72rem;display:block;margin-bottom:.2rem}
+  .blur{filter:blur(5px);transition:filter .18s;cursor:pointer;user-select:none;border-radius:3px}
+  .blur:hover,.blur:focus,.blur.reveal{filter:none}
+  footer{border-top:1px solid var(--border);padding-block:1.6rem;color:var(--fg-muted);font-size:.8rem}
+  .backlink{display:inline-block;color:#9aa7b4;text-decoration:none;font-family:var(--mono);font-size:.78rem;margin-top:1rem}
+  .backlink:hover{color:#ff5c5c}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">The Hacker Labs · Informe de pentest</div>
+    <h1>Advengers</h1>
+    <p class="sub">FTP anónimo, Base64 anidado y un "buscador" que valida en el cliente conducen al primer usuario. Tras un salto lateral vía MySQL, la escalada a root abusa de <code>sudo unzip</code> como primitivo de escritura de archivos.</p>
+    <div class="meta">
+      <span><b>Plataforma</b> The Hacker Labs</span>
+      <span><b>SO</b> Ubuntu 22.04</span>
+      <span><b>Dificultad</b> Principiante</span>
+      <span><b>Fecha</b> 2026-12-03</span>
+    </div>
+    <div class="pwn">ROOT COMPROMISE — 9/9 FLAGS CAPTURADAS</div>
+  </div>
+</header>
+
+<section id="resumen">
+  <div class="wrap">
+    <div class="eyebrow">0 · Resumen ejecutivo</div>
+    <h2>Pistas encadenadas y un sudo letal</h2>
+    <p>El objetivo expone FTP anónimo, una web estática y MySQL. Las pistas están <b>referenciadas entre sí</b>: una cadena Base64 anidada en la web revela una palabra, esa palabra desbloquea un "buscador" cuya validación ocurre íntegramente en el navegador (JavaScript), y de ahí sale el primer usuario. Esa misma palabra, reutilizada, abre SSH. Dentro, un laberinto de directorios-señuelo esconde las pistas reales; un <i>brute</i> acotado contra MySQL entrega la credencial de un segundo usuario. Ese usuario puede ejecutar <code>/usr/bin/bash</code> <b>y</b> <code>/usr/bin/unzip</code> como root sin contraseña. El informe documenta la escalada por <b>unzip</b> (escritura arbitraria de <code>/etc/passwd</code>), menos obvia que el <code>sudo bash</code>, como ejercicio didáctico.</p>
+    <div class="tiles">
+      <div class="tile"><div class="n">6</div><div class="l">Hallazgos</div></div>
+      <div class="tile"><div class="n">1</div><div class="l">Críticos (CVSS ≥ 9)</div></div>
+      <div class="tile"><div class="n">2</div><div class="l">Altos</div></div>
+      <div class="tile"><div class="n">9/9</div><div class="l">Flags capturadas</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contexto">
+  <div class="wrap">
+    <div class="eyebrow">1 · Contexto y superficie</div>
+    <h2>Perímetro del objetivo</h2>
+    <div class="grid2">
+      <div class="info-card">
+        <h3>Host</h3>
+        <div class="kv"><b>IP (laboratorio)</b><span>192.168.X.X</span></div>
+        <div class="kv"><b>Hostname</b><span>TheHackersLabs-Avengers</span></div>
+        <div class="kv"><b>SO</b><span>Ubuntu 22.04</span></div>
+        <div class="kv"><b>Arquitectura</b><span>x86_64</span></div>
+      </div>
+      <div class="info-card">
+        <h3>Servicios</h3>
+        <div class="kv"><b>21 / ftp</b><span>vsftpd 3.0.5 (anón)</span></div>
+        <div class="kv"><b>22 / ssh</b><span>OpenSSH 8.9p1</span></div>
+        <div class="kv"><b>80 / http</b><span>Apache 2.4.52</span></div>
+        <div class="kv"><b>3306 / mysql</b><span>MySQL 8.0.x</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hallazgos">
+  <div class="wrap">
+    <div class="eyebrow">2 · Resumen de hallazgos</div>
+    <h2>Tabla de vulnerabilidades</h2>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>#</th><th>Hallazgo</th><th>Severidad</th><th>CVSS 3.1</th></tr></thead>
+      <tbody>
+        <tr><td>F-01</td><td><code>sudo NOPASSWD: /usr/bin/unzip</code> (y <code>bash</code>) — escalada a root (GTFOBins)</td><td><span class="chip sev-crit">Crítica</span></td><td><span class="cvss">AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H &nbsp;=&nbsp; <b>7.8</b></span></td></tr>
+        <tr><td>F-02</td><td>FTP anónimo expone fichero con credenciales de MySQL</td><td><span class="chip sev-high">Alta</span></td><td><span class="cvss">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N &nbsp;=&nbsp; <b>7.5</b></span></td></tr>
+        <tr><td>F-03</td><td>Reutilización de credenciales (palabra-pista web → SSH)</td><td><span class="chip sev-high">Alta</span></td><td><span class="cvss">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H &nbsp;=&nbsp; <b>8.1</b></span></td></tr>
+        <tr><td>F-04</td><td>Secreto/lógica de autenticación en JavaScript del cliente + Base64 reversible</td><td><span class="chip sev-med">Media</span></td><td><span class="cvss">AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N &nbsp;=&nbsp; <b>5.3</b></span></td></tr>
+        <tr><td>F-05</td><td>Credenciales en claro en la BD + MySQL expuesto en 0.0.0.0</td><td><span class="chip sev-med">Media</span></td><td><span class="cvss">AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N &nbsp;=&nbsp; <b>6.5</b></span></td></tr>
+        <tr><td>F-06</td><td>Directory listing habilitado (<code>Options Indexes</code>) divulga rutas</td><td><span class="chip sev-low">Info</span></td><td><span class="cvss">AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N &nbsp;=&nbsp; <b>5.3</b></span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="cadena">
+  <div class="wrap">
+    <div class="eyebrow">3 · Cadena de ataque</div>
+    <h2>Siete pasos hasta root</h2>
+    <div class="chain">
+      <div class="step"><h3>Reconocimiento</h3><p>Nmap descubre cuatro puertos: FTP (anón), SSH, HTTP y MySQL expuesto. <code>robots.txt</code> "prohíbe" <code>/webs/</code> y <code>/mysql/</code> — justo lo interesante.</p></div>
+      <div class="step"><h3>FTP anónimo</h3><p>Login anónimo sin listado (550) pero con descarga por nombre. El servidor solo opera en modo <b>activo</b> (PASV deshabilitado); la descarga exige permitir en el firewall local la conexión de datos entrante. Botín: un <code>.zip</code> protegido y una flag.</p></div>
+      <div class="step"><h3>Web: Base64 + JS client-side</h3><p>En <code>/mysql/database.html</code>, una cadena Base64 anidada ×3 se decodifica por CLI y revela una palabra-pista. El "buscador" de <code>/webs/secret.html</code> valida esa palabra en <code>search.js</code> (lado cliente) y expone al usuario <code>hulk</code>.</p></div>
+      <div class="step"><h3>Acceso inicial</h3><p>La palabra-pista también es la contraseña de <code>hulk</code> (reutilización web→SSH). El home es un laberinto de directorios-señuelo con las pistas reales entremezcladas.</p></div>
+      <div class="step"><h3>Pivot por MySQL</h3><p>La contraseña MySQL de <code>hulk</code> sigue el patrón <code>&lt;palabra&gt;+N</code>; se encuentra con un <i>brute</i> acotado usando el cliente nativo. La tabla <code>no_db.users</code> entrega la credencial de <code>stif</code>.</p></div>
+      <div class="step"><h3>Movimiento lateral</h3><p><code>su stif</code>. <code>sudo -l</code> revela el premio: <code>NOPASSWD</code> sobre <code>/usr/bin/bash</code> <b>y</b> <code>/usr/bin/unzip</code>.</p></div>
+      <div class="step"><h3>Privesc a root vía unzip</h3><p>Se fabrica un ZIP con un <code>etc/passwd</code> modificado (copia real + usuario UID 0). <code>sudo unzip -o p.zip -d /</code> lo escribe como root; <code>su</code> al nuevo usuario entrega <code>uid=0</code>. Sin usar <code>sudo bash</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="detalle">
+  <div class="wrap">
+    <div class="eyebrow">4 · Detalle por hallazgo</div>
+    <h2>Evidencia y remediación</h2>
+
+    <article class="finding">
+      <header><h3>F-01 · <code>sudo NOPASSWD</code> sobre <code>/usr/bin/unzip</code></h3><span class="chip sev-crit">Crítica</span></header>
+      <div class="cvss-line">CVSS 3.1 · AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H = 7.8 · CWE-250 / CWE-269</div>
+      <p>El usuario <code>stif</code> puede ejecutar <code>/usr/bin/unzip</code> (y <code>/usr/bin/bash</code>) como root sin contraseña. <code>unzip</code> ejecutado como root es un <b>primitivo de escritura arbitraria de ficheros</b>: al extraer un archivo controlado sobre <code>/</code>, se sobrescribe cualquier ruta. El <code>sudo bash</code> daría root de inmediato; aquí se documenta la vía <code>unzip</code> por su valor didáctico.</p>
+      <div class="block-label">Prueba de concepto — inyección de usuario UID 0</div>
+<pre>cp /etc/passwd /tmp/passwd.bak
+mkdir -p /tmp/x/etc && cp /etc/passwd /tmp/x/etc/passwd
+HASH=$(openssl passwd -1 toor)
+echo "r00t:$HASH:0:0:root:/root:/bin/bash" >> /tmp/x/etc/passwd
+cd /tmp/x && zip -r /tmp/p.zip etc
+sudo /usr/bin/unzip -o /tmp/p.zip -d /     # unzip COMO ROOT sobrescribe /etc/passwd
+su r00t                                     # password: toor
+# id → uid=0(root) gid=0(root) groups=0(root)</pre>
+      <div class="block-label">Remediación</div>
+      <ul>
+        <li>Eliminar ambas reglas del <code>sudoers</code>: ni <code>bash</code> ni <code>unzip</code> deben concederse con <code>NOPASSWD</code>.</li>
+        <li>Principio de mínimo privilegio: si se necesita descomprimir como root, usar un wrapper que fije el destino y valide el contenido, nunca <code>unzip</code> directo.</li>
+        <li>Consultar siempre <a href="https://gtfobins.github.io/">GTFOBins</a> ante cualquier binario con <code>sudo</code> (unzip, tar, cp, tee, dd… todos escriben ficheros = root).</li>
+      </ul>
+      <div class="alt"><b>Enfoque alternativo:</b> el 90 % de los write-ups resuelve esta máquina con <code>sudo /usr/bin/bash</code>. Usar <code>unzip</code> demuestra el patrón general "binario que escribe ficheros como root = root", transferible a <code>tar</code>, <code>cp</code>, <code>tee</code>, <code>dd</code> y más.</div>
+    </article>
+
+    <article class="finding">
+      <header><h3>F-02 · FTP anónimo expone credenciales</h3><span class="chip sev-high">Alta</span></header>
+      <div class="cvss-line">CVSS 3.1 · AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N = 7.5 · CWE-200 / CWE-287</div>
+      <p>El servicio vsftpd permite login anónimo. Aunque el listado de directorio está denegado (550), la descarga por nombre de fichero funciona, entregando un <code>.zip</code> con una pista de las credenciales de MySQL. Además, el servidor solo soporta modo <b>activo</b> (PASV deshabilitado).</p>
+      <div class="block-label">Nota de campo — FTP activo y firewall local</div>
+<pre>curl -4 --ftp-port - -u 'anonymous:' "ftp://192.168.X.X/credential_mysql.txt.zip" -o cred.zip
+# La descarga colgaba en 0 bytes: el ufw local (INPUT DROP) descartaba
+# la conexión de datos ENTRANTE que abre el servidor en modo activo.
+sudo ufw allow from 192.168.X.X   # y la transferencia completa</pre>
+      <div class="block-label">Remediación</div>
+      <ul>
+        <li>Deshabilitar el acceso anónimo (<code>anonymous_enable=NO</code>).</li>
+        <li>No almacenar secretos en el raíz FTP.</li>
+      </ul>
+      <div class="lesson"><b>Lección poco documentada:</b> en FTP activo es el <i>servidor</i> quien abre la conexión de datos hacia el cliente; tu propio firewall puede romper la descarga. Si el control funciona y los datos cuelgan, sospecha del <code>ufw</code>/<code>iptables</code> local.</div>
+    </article>
+
+    <article class="finding">
+      <header><h3>F-03 · Reutilización de credenciales (web → SSH)</h3><span class="chip sev-high">Alta</span></header>
+      <div class="cvss-line">CVSS 3.1 · AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H = 8.1 · CWE-521</div>
+      <p>La palabra-pista obtenida al decodificar el Base64 de la web y validada por el buscador es, además, la contraseña de SSH del usuario <code>hulk</code>. Un único secreto reutilizado entre capas convierte una curiosidad web en acceso al sistema.</p>
+      <div class="block-label">Remediación</div>
+      <ul>
+        <li>Contraseñas únicas por servicio; prohibir reutilización.</li>
+        <li>Autenticación por clave en SSH y MFA donde aplique.</li>
+      </ul>
+    </article>
+
+    <article class="finding">
+      <header><h3>F-04 · Secreto en JavaScript del cliente + Base64</h3><span class="chip sev-med">Media</span></header>
+      <div class="cvss-line">CVSS 3.1 · AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N = 5.3 · CWE-603 / CWE-312</div>
+      <p>El "buscador" de <code>/webs/secret.html</code> valida la entrada en <code>search.js</code>, del lado del cliente. Cualquiera que lea el fuente obtiene el secreto sin interactuar. El dato previo venía en Base64 anidado — que <b>no es cifrado</b>, solo codificación reversible.</p>
+      <div class="block-label">Evidencia</div>
+<pre>curl -s http://192.168.X.X/mysql/database.html | grep -oE '[A-Za-z0-9+/=]{20,}' \
+  | ( read s; echo "$s" | base64 -d | base64 -d | base64 -d )   # → palabra-pista
+
+curl -s http://192.168.X.X/javaScript/search.js
+# if (searchTerm === "&lt;palabra&gt;") { ... "¡Has encontrado a Hulk!" }</pre>
+      <div class="block-label">Remediación</div>
+      <ul>
+        <li>Toda validación de autenticación debe ocurrir en el servidor.</li>
+        <li>No incrustar secretos en recursos entregados al navegador.</li>
+      </ul>
+      <div class="alt"><b>Enfoque alternativo:</b> en vez de decodificar Base64 en webs online y teclear en el navegador, todo se resuelve por CLI: <code>base64 -d</code> encadenado y lectura directa del <code>&lt;script&gt;</code>.</div>
+    </article>
+
+    <article class="finding">
+      <header><h3>F-05 · Credenciales en claro en la BD + MySQL expuesto</h3><span class="chip sev-med">Media</span></header>
+      <div class="cvss-line">CVSS 3.1 · AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N = 6.5 · CWE-312 / CWE-668</div>
+      <p>MySQL escucha en todas las interfaces (3306 accesible desde la red). La contraseña de <code>hulk</code> sigue un patrón débil (<code>&lt;palabra&gt;</code> + número en un rango pequeño) y la tabla <code>no_db.users</code> guarda, en claro, la credencial del usuario <code>stif</code> usada para el salto lateral.</p>
+      <div class="block-label">Evidencia</div>
+<pre>seq -w 0 3000 | sed 's/^/&lt;palabra&gt;/' &gt; dicc.txt
+while read p; do mysql --skip-ssl -h 192.168.X.X -u hulk -p"$p" \
+  -e "SELECT 1;" &gt;/dev/null 2&gt;&amp;1 &amp;&amp; { echo "[+] $p"; break; }; done &lt; dicc.txt
+mysql --skip-ssl -h 192.168.X.X -u hulk -p'&lt;pass&gt;' -e "select * from users;" no_db</pre>
+      <div class="block-label">Remediación</div>
+      <ul>
+        <li><code>bind-address = 127.0.0.1</code> salvo necesidad real de acceso remoto.</li>
+        <li>Política de contraseñas robusta; nunca almacenar secretos en claro.</li>
+        <li><code>GRANT</code> mínimos para el usuario de la aplicación.</li>
+      </ul>
+      <div class="alt"><b>Enfoque alternativo:</b> MySQL 8 usa <code>caching_sha2_password</code>, con el que <code>nmap --script mysql-brute</code> suele fallar; un bucle con el cliente <code>mysql</code> nativo (y <code>--skip-ssl</code> por el certificado autofirmado) es más fiable que <code>hydra</code>.</div>
+    </article>
+
+    <article class="finding">
+      <header><h3>F-06 · Directory listing habilitado</h3><span class="chip sev-low">Info</span></header>
+      <div class="cvss-line">CVSS 3.1 · AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N = 5.3 · CWE-548</div>
+      <p>Apache sirve el índice de <code>/mysql/</code> (y otros) con <code>Options Indexes</code> activo, revelando ficheros como <code>database.html</code> que no deberían ser descubribles. <code>robots.txt</code> agrava el problema al señalar explícitamente las rutas sensibles.</p>
+      <div class="block-label">Remediación</div>
+<pre># Apache
+&lt;Directory /var/www/html&gt;
+    Options -Indexes
+&lt;/Directory&gt;</pre>
+    </article>
+
+    <div class="lesson"><b>Patrón común:</b> la máquina premia <i>enumerar cada directorio y leer cada archivo</i>, descartando los señuelos (<code>no_flag</code>, <code>nothing</code>, "fake password"). La disciplina de documentar lo que se ve —y marcar lo que es troll— es lo que ordena el caos.</div>
+  </div>
+</section>
+
+<section id="loot">
+  <div class="wrap">
+    <div class="eyebrow">5 · Apéndice · Loot</div>
+    <h2>Material recuperado</h2>
+    <p>Las flags se muestran <b>difuminadas</b> (pasa el cursor o toca para revelar). Se omiten el código de finalización y las contraseñas exactas, que quedan archivados en el dossier local, para no estropear el reto.</p>
+    <div class="flag-grid">
+      <div class="flag-cell"><span class="fl">USER flag</span><span class="blur" tabindex="0">31c29fb1d045f2d17f44fa2921ef4c32</span></div>
+      <div class="flag-cell"><span class="fl">ROOT flag</span><span class="blur" tabindex="0">658e8256a7b4cf93766dc6ef546a2825</span></div>
+      <div class="flag-cell"><span class="fl">Progreso</span><span>9 / 9 flags</span></div>
+    </div>
+    <div class="grid2">
+      <div class="info-card">
+        <h3>Flags numeradas (9/9)</h3>
+        <div class="kv"><b>1/9 · 2/9</b><span>web /flags/ · /mysql/</span></div>
+        <div class="kv"><b>3/9</b><span>FTP anónimo</span></div>
+        <div class="kv"><b>4/9 · 5/9</b><span>MySQL · laberinto home</span></div>
+        <div class="kv"><b>6/9</b><span>/home/stif (zip, pass de game.py)</span></div>
+        <div class="kv"><b>7/9 · 8/9 · 9/9</b><span>antman · thanos · root</span></div>
+      </div>
+      <div class="info-card">
+        <h3>Credenciales</h3>
+        <div class="kv"><b>hulk (web/SSH)</b><span>omitida</span></div>
+        <div class="kv"><b>hulk (MySQL)</b><span>omitida</span></div>
+        <div class="kv"><b>stif (sistema)</b><span>omitida</span></div>
+      </div>
+      <div class="info-card">
+        <h3>Observaciones</h3>
+        <div class="kv"><b><code>.bash_history</code></b><span>→ <code>/dev/null</code> en todas las cuentas</span></div>
+        <div class="kv"><b>Tabla <code>passwords</code></b><span>Base64 señuelo ("JAJAJA")</span></div>
+        <div class="kv"><b>/etc/passwd</b><span>inyección temporal, revertida</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Portfolio de <strong>leinadfh</strong> · The Hacker Labs · Advengers — Informe de pentest con fines educativos · Laboratorio propio autorizado · 3 dic 2026
+    <br><a class="backlink" href="../">← volver al índice</a>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    document.querySelectorAll('.blur').forEach(function(el){
+      el.addEventListener('click',function(){el.classList.toggle('reveal');});
+      el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.classList.toggle('reveal');}});
+    });
+  })();
+</script>
+</body>
+</html>

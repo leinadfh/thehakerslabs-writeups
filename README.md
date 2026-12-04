@@ -14,6 +14,7 @@ Colección de informes de resolución de máquinas CTF realizadas en **laborator
 
 | Máquina | Plataforma | SO | Dificultad | Técnicas clave | Write-up |
 |---|---|---|---|---|---|
+| **Advengers** | The Hacker Labs | Linux (Ubuntu 22.04) | Principiante | FTP anónimo (modo activo) · Base64 anidado · secreto en JS client-side · brute MySQL (`caching_sha2`) · GTFOBins `sudo unzip` → `/etc/passwd` | [Markdown](./Advengers/) · [HTML](./docs/advengers/) |
 | **Aceituno** | The Hacker Labs | Linux (Debian 12) | Media | WordPress · wpDiscuz CVE-2021-24946 · unauth RCE · post-explotación en BD · GTFOBins `sudo most` | [Markdown](./Aceituno/) · [HTML](./docs/aceituno/) |
 | **Academy** | The Hacker Labs | Linux (Debian) | Fácil–Media | WordPress · XML-RPC brute force · RCE autenticado · privesc por cron | [Markdown](./Academy/) · [HTML](./docs/academy/) |
 
