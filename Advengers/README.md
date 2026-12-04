@@ -248,9 +248,28 @@ rm -rf /tmp/x /tmp/p.zip /tmp/passwd.bak
 
 | Objetivo | Valor (difuminado) |
 |---|---|
-| **User flag** | `31c2····························4c32` |
-| **Root flag** | `658e····························2825` |
+| **User flag** | `31c························c32` |
+| **Root flag** | `658························825` |
 | **Progreso** | 9/9 flags · privesc por `sudo unzip` |
+
+</details>
+
+<details>
+<summary>Ver contenido de las 9 flags (ruta + mensaje) — 130 pts</summary>
+
+> Todas comparten el mismo banner ASCII (omitido). El código de finalización de la 9/9 se omite a propósito.
+
+| # | Ruta en el sistema | Pts | Mensaje |
+|---|---|---|---|
+| 1/9 | `/var/www/html/flags/FLAG.txt` | 10 | "This is just the beginning hehe" |
+| 2/9 | `/var/www/html/mysql/FLAG.txt` | 10 | "KEEP LIKE THIS ;D" |
+| 3/9 | `/ftp/FLAG.txt` | 10 | "we should secure this FTP more..." |
+| 4/9 | MySQL · `db_flag.flag` | 10 | "keep looking, you are getting closer to the end..." |
+| 5/9 | `/home/hulk/db/no_flag/flag/FLAG.txt` | 10 | "hidden among many directories, how clever..." |
+| 6/9 | `/home/stif/flag/FLAG.txt.zip` (pass de `game.py`) | 10 | "well well, you are advancing little by little..." |
+| 7/9 | `/home/antman/flag/FLAG.txt` | 20 | "you managed to escalate privileges..." |
+| 8/9 | `/home/.thanos/FLAG.txt` | 20 | "1 step away from getting all the flags..." |
+| 9/9 | `/root/FLAG.txt` | 30 | "VERY GOOD, you did it... Code: *[omitido]*" |
 
 </details>
 

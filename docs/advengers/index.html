@@ -295,8 +295,8 @@ mysql --skip-ssl -h 192.168.X.X -u hulk -p'&lt;pass&gt;' -e "select * from users
     <h2>Material recuperado</h2>
     <p>Las flags se muestran <b>difuminadas</b> (pasa el cursor o toca para revelar). Se omiten el código de finalización y las contraseñas exactas, que quedan archivados en el dossier local, para no estropear el reto.</p>
     <div class="flag-grid">
-      <div class="flag-cell"><span class="fl">USER flag</span><span class="blur" tabindex="0">31c29fb1d045f2d17f44fa2921ef4c32</span></div>
-      <div class="flag-cell"><span class="fl">ROOT flag</span><span class="blur" tabindex="0">658e8256a7b4cf93766dc6ef546a2825</span></div>
+      <div class="flag-cell"><span class="fl">USER flag</span><span class="blur" tabindex="0">31c························c32</span></div>
+      <div class="flag-cell"><span class="fl">ROOT flag</span><span class="blur" tabindex="0">658························825</span></div>
       <div class="flag-cell"><span class="fl">Progreso</span><span>9 / 9 flags</span></div>
     </div>
     <div class="grid2">
@@ -321,6 +321,25 @@ mysql --skip-ssl -h 192.168.X.X -u hulk -p'&lt;pass&gt;' -e "select * from users
         <div class="kv"><b>/etc/passwd</b><span>inyección temporal, revertida</span></div>
       </div>
     </div>
+
+    <details style="margin-top:1.4rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.1rem">
+      <summary style="cursor:pointer;font-family:var(--mono);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">▸ Contenido de las 9 flags (ruta + mensaje) — 130 pts</summary>
+      <p style="font-size:.85rem;color:var(--fg-muted);margin-top:.8rem">Todas muestran el mismo banner ASCII (omitido). Se reproduce solo el mensaje. El código de finalización de la 9/9 se omite a propósito.</p>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>#</th><th>Ruta en el sistema</th><th>Pts</th><th>Mensaje</th></tr></thead>
+        <tbody>
+          <tr><td>1/9</td><td><code>/var/www/html/flags/FLAG.txt</code></td><td>10</td><td>"This is just the beginning hehe"</td></tr>
+          <tr><td>2/9</td><td><code>/var/www/html/mysql/FLAG.txt</code></td><td>10</td><td>"KEEP LIKE THIS ;D"</td></tr>
+          <tr><td>3/9</td><td><code>/ftp/FLAG.txt</code></td><td>10</td><td>"you found this flag very quickly, we should secure this FTP more..."</td></tr>
+          <tr><td>4/9</td><td>MySQL · <code>db_flag.flag</code></td><td>10</td><td>"keep looking, you are getting closer to the end, but there is still a long way to go."</td></tr>
+          <tr><td>5/9</td><td><code>/home/hulk/db/no_flag/flag/FLAG.txt</code></td><td>10</td><td>"You found the flag hidden among many directories, how clever..."</td></tr>
+          <tr><td>6/9</td><td><code>/home/stif/flag/FLAG.txt.zip</code> (pass de <code>game.py</code>)</td><td>10</td><td>"well well, you are advancing more little by little..."</td></tr>
+          <tr><td>7/9</td><td><code>/home/antman/flag/FLAG.txt</code></td><td>20</td><td>"you managed to escalate privileges to be able to see this flag..."</td></tr>
+          <tr><td>8/9</td><td><code>/home/.thanos/FLAG.txt</code></td><td>20</td><td>"You are now 1 step away from getting all the flags, cheer up ;D"</td></tr>
+          <tr><td>9/9</td><td><code>/root/FLAG.txt</code></td><td>30</td><td>"VERY GOOD, you did it... Code: <i>[omitido]</i>"</td></tr>
+        </tbody>
+      </table></div>
+    </details>
   </div>
 </section>
 
